@@ -221,6 +221,7 @@ class MapillaryDownloader:
             if not self.paths.chunks_file.exists() and check_ia_exists(session, self.collection_name):
                 logger.info("Collection already exists on archive.org, skipping download")
                 self._close_file_handler()
+                self.chunk_manifest = None
                 return None
             while check_ia_exists(session, self.chunk_manifest.next_name()):
                 logger.info("Chunk already exists on archive.org: %s", self.chunk_manifest.next_name())
@@ -324,8 +325,7 @@ class MapillaryDownloader:
         if not self.username or not self.quality:
             raise ValueError("Username and quality must be provided during initialization")
 
-        self._init_chunk_manifest(bbox)
-        if self.chunked and self.chunk_manifest is None:
+        if self.chunked and self._init_chunk_manifest(bbox) is None:
             return
 
         # Check if collection already exists in final destination
